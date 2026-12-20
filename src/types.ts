@@ -1,27 +1,35 @@
+/** Where a track's audio lives. Only `copy` takes up space inside Siren. */
+export type TrackSource =
+  | { kind: 'device'; uri: string }
+  | { kind: 'folder'; folderId: string; path: string }
+  | { kind: 'copy' };
+
 export interface Track {
   id: string;
+  /** File name, including extension. */
   name: string;
   title: string;
   artist: string;
   album: string;
-  duration: number; // in seconds
-  size: number; // bytes
-  type: string; // mime type e.g. audio/mpeg
-  extension: string; // mp3, flac, wav, etc.
-  path: string; // directory / storage path
+  /** Seconds. */
+  duration: number;
+  /** Bytes. */
+  size: number;
+  type: string;
+  extension: string;
+  /** Folder the file sits in. */
+  path: string;
   addedAt: number;
   lastPlayedAt: number | null;
   playCount: number;
   isFavorite: boolean;
-  hasEmbeddedCover: boolean;
-  coverArtUrl?: string; // object URL or data URL
-  coverBlob?: Blob; // stored in IndexedDB
-  bitrate?: number; // kbps
-  sampleRate?: number; // Hz e.g. 44100, 48000, 96000
-  bitDepth?: number; // 16, 24, 32
+  coverId?: string;
+  /** kbps */
+  bitrate?: number;
+  sampleRate?: number;
+  bitDepth?: number;
   lossless?: boolean;
-  formatLabel?: string;
-  file?: File | Blob; // the actual audio blob/file for playback
+  source: TrackSource;
 }
 
 export interface Playlist {
@@ -31,75 +39,13 @@ export interface Playlist {
   trackIds: string[];
   createdAt: number;
   updatedAt: number;
-  isSystem?: boolean; // e.g. "Liked Songs"
-  customCover?: string;
+  isSystem?: boolean;
 }
 
-export interface PlaybackState {
-  currentTrackId: string | null;
-  currentTime: number;
-  volume: number;
-  isShuffle: boolean;
-  repeatMode: 'off' | 'all' | 'one';
-  queueIds: string[];
-}
-
-export type NavTab = 'home' | 'library' | 'rotation' | 'playlists';
-export type LibraryTab = 'songs' | 'albums' | 'artists' | 'folders';
-export type RotationFilter = 'all' | 'month' | 'week';
-export type SortOption = 'Recently Played' | 'Most Played' | 'Alphabetical' | 'Artist' | 'Date Added';
-
-export interface OnlineMusicResult {
-  title: string;
-  artist: string;
-  album?: string;
-  source: string;
-  url: string;
-  previewUrl?: string;
-  artworkUrl?: string;
-  playableStatus: string;
-}
-
-export interface TrackSummary {
-  id: string;
-  title: string;
-  artist: string;
-  album: string;
-  filename: string;
-  playCount: number;
-  isFavorite: boolean;
-  lastPlayedAt: number | null;
-  addedAt: number;
-}
-
-export interface PlaylistSummary {
-  id: string;
+export interface UserProfile {
   name: string;
-  description: string;
-  trackCount: number;
 }
 
-export type MistralToolName =
-  | 'search_local_music'
-  | 'play_local_track'
-  | 'get_rotation'
-  | 'get_favorites'
-  | 'get_recently_added'
-  | 'get_recently_played'
-  | 'create_playlist'
-  | 'add_tracks_to_playlist'
-  | 'search_online_music';
-
-export interface MistralToolCall {
-  name: MistralToolName;
-  args: Record<string, any>;
-}
-
-export interface SirenAiResponse {
-  toolCall?: MistralToolCall;
-  message?: string;
-  onlineResults?: OnlineMusicResult[];
-  error?: string;
-  code?: 'MISSING_API_KEY' | 'API_ERROR' | 'UNKNOWN';
-}
-
+export type RepeatMode = 'off' | 'all' | 'one';
+export type NavTab = 'home' | 'library' | 'rotation' | 'playlists';
+export type Period = 'all' | 'month' | 'week';
